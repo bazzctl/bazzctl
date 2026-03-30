@@ -1,0 +1,54 @@
+[package]
+name = "bazzctl"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "bazzctl"
+
+[lib]
+name = "bazzctl"
+path = "src/lib.rs"
+
+[dependencies]
+# CLI
+clap = { version = "4", features = ["derive"] }
+
+# Async runtime
+tokio = { version = "1", features = ["full"] }
+async-trait = "0.1"
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_yaml = "0.9"
+serde_json = "1"
+
+# Templating (cloud-init userdata)
+tera = "1"
+
+# Error handling
+anyhow = "1"
+thiserror = "1"
+
+# Logging and tracing
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# Terminal UX
+indicatif = "0.17"
+console = "0.15"
+
+# SSH into VMs
+russh = "0.44"
+russh-keys = "0.44"
+
+# Utilities
+uuid = { version = "1", features = ["v4"] }
+tempfile = "3"
+dirs = "5"
+which = "4"
+indexmap = { version = "2", features = ["serde"] }
+fs2 = "0.4"
+futures = "0.3"
+libc = "0.2"
+ssh-key = "0.6"

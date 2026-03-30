@@ -1,0 +1,80 @@
+services:
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=bazzite
+      - GF_DATASOURCES_DEFAULT_NAME=PostgreSQL
+    depends_on:
+      - db
+    restart: always
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web:
+    image: nginx:latest
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+    restart: always
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  api:
+    image: python:3.12-slim
+    ports:
+      - "5000:5000"
+    environment:
+      - DATABASE_HOST=db
+    depends_on:
+      - db
+      - cache
+    command: "python3 -c 'import http.server; http.server.HTTPServer((\"0.0.0.0\", 5000), http.server.SimpleHTTPRequestHandler).serve_forever()'"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_USER=bazzctl
+      - POSTGRES_PASSWORD=bazzctl_secret
+      - POSTGRES_DB=showcase
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "bazzctl"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  cache:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    restart: always
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  dashboard:
+    image: python:3.12-slim
+    ports:
+      - "9800:9800"
+    environment:
+      BAZZCTL_SERVICES: "db|postgres:15-alpine|5432,cache|redis:7-alpine|6379,api|python:3.12-slim|5000,web|nginx:latest|8080,grafana|grafana/grafana:latest|3000"
+    volumes:
+      - "ui/dashboard.py:/opt/dashboard.py:ro"
+    command: "python3 -u /opt/dashboard.py"

@@ -1,0 +1,28 @@
+#cloud-config
+users:
+  - name: bazzite
+    ssh_authorized_keys:
+      - {{ ssh_pubkey }}
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+
+write_files:
+  - path: /etc/bazzctl/service.env
+    content: |
+      {% for env in environment -%}
+      {{ env.key }}={{ env.value }}
+      {% endfor %}
+  - path: /etc/bazzctl/run.sh
+    permissions: '0755'
+    encoding: b64
+    content: {{ run_script_b64 }}
+{% for file in extra_files %}
+  - path: {{ file.path }}
+    permissions: '{{ file.permissions }}'
+    encoding: b64
+    content: {{ file.content_b64 }}
+{% endfor %}
+
+runcmd:
+  - systemctl --user -M bazzite@ enable --now podman.socket
+  - /etc/bazzctl/run.sh

@@ -1,0 +1,11 @@
+# Bazzite-based container image for future bootc-image-builder integration.
+# Not currently used by the build pipeline (see src/image/mod.rs).
+# When bootc-image-builder supports Ubuntu's AppArmor restrictions, this can
+# replace the Fedora Cloud download + cloud-init approach.
+FROM ghcr.io/ublue-os/bazzite:latest
+
+RUN dnf install -y moby-engine cloud-init && \
+    systemctl enable docker && \
+    systemctl enable cloud-init-local cloud-init-main cloud-config cloud-final && \
+    systemctl enable sshd && \
+    dnf clean all
